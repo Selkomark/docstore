@@ -117,7 +117,7 @@ describe('the layout of an encoded object', () => {
       await encodedStore(memory, { compress: how }).put('a.json', big)
       const o = memory.objects.get('a.json')!
       const unnoticed: string[] = []
-      for (let at = 5; at < o.body.length; at += 7) {
+      for (let at = 5; at < o.body.length; at++) {
         const changed = Buffer.from(o.body, 'latin1')
         changed[at] ^= 4
         memory.objects.set('a.json', { ...o, body: changed.toString('latin1') })

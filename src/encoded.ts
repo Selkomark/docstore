@@ -184,6 +184,9 @@ export function encodedStore(inner: ByteStore, encoding: Encoding): BlobStore {
       if (!unpack) throw fail(`this Node cannot decompress ${packed}`)
       try {
         content = await unpack(content, limit)
+        // Only content that compression made smaller is stored compressed, so never nothing. (Node 22
+        // gives nothing, without an error, for some damaged zstd objects.)
+        if (!content.length) throw new Error('nothing came out')
       } catch (err) {
         throw fail(`it does not decompress (${(err as Error).message})`)
       }
