@@ -116,15 +116,16 @@ describe('the layout of an encoded object', () => {
     for (const how of ['zstd', 'gzip'] as const) {
       await encodedStore(memory, { compress: how }).put('a.json', big)
       const o = memory.objects.get('a.json')!
-      let unnoticed = 0
+      const unnoticed: string[] = []
       for (let at = 5; at < o.body.length; at += 7) {
         const changed = Buffer.from(o.body, 'latin1')
         changed[at] ^= 4
         memory.objects.set('a.json', { ...o, body: changed.toString('latin1') })
         const read = await encodedStore(memory, {}).get('a.json').catch((err) => err)
-        if (!(read instanceof CannotDecode) && read.body !== big) unnoticed++
+        if (!(read instanceof CannotDecode) && read.body !== big)
+          unnoticed.push(`${how} byte ${at} of ${o.body.length}: ${read instanceof Error ? read.message : `${read.body.length} characters, not ${big.length}`}`)
       }
-      expect(unnoticed).toBe(0)
+      expect(unnoticed).toEqual([])
       // Cut short, at any length.
       for (const length of [5, 6, 20, o.body.length - 1]) {
         memory.objects.set('a.json', { ...o, body: o.body.slice(0, length) })
