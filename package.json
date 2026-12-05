@@ -1,8 +1,9 @@
 {
   "name": "@selkomark/docstore",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Documents as JSON objects in a blob store (S3, R2, disk, memory), safe with concurrent writers",
+  "license": "MIT",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -12,7 +13,9 @@
   "files": [
     "src",
     "docs",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "scripts": {
     "test": "vitest run",

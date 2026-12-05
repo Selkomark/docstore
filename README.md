@@ -4,7 +4,7 @@ Documents kept as JSON objects in a blob store (S3, Cloudflare R2, a folder on d
 written so that concurrent writers never lose each other's changes. No database server: the store
 is the only source of truth, so any number of app servers can run side by side.
 
-Private for now, and not published to npm.
+[MIT licence](LICENSE). Not published to npm: apps install it from this repository by version (below).
 
 Node 24 or later, TypeScript, ES modules. The source is used as it is: there is no build step yet,
 so the app must run TypeScript itself (tsx, Vite, Vitest). The test kit (`/testing`) needs Vitest,

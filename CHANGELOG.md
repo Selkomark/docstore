@@ -3,6 +3,15 @@
 Every released version, newest first. Apps pin one: `github:Selkomark/docstore#v<version>`.
 How versions are chosen and released: `.claude/skills/ways-of-working/SKILL.md`.
 
+## 0.1.1
+
+- The MIT licence (`LICENSE`). Version 0.1.0 was released without one.
+- No change to the code.
+
+**Moving to this version:** Nothing to do.
+
+**Going back:** Yes, to 0.1.0, with the data as it is.
+
 ## 0.1.0
 
 The first version in its own repository.
