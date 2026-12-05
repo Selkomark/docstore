@@ -6,7 +6,7 @@ is the only source of truth, so any number of app servers can run side by side.
 
 Private for now, and not published to npm.
 
-Node 22 or later, TypeScript, ES modules. The source is used as it is: there is no build step yet,
+Node 24 or later, TypeScript, ES modules. The source is used as it is: there is no build step yet,
 so the app must run TypeScript itself (tsx, Vite, Vitest). The test kit (`/testing`) needs Vitest,
 and the S3 adapter `@aws-sdk/client-s3`: the app installs those itself.
 

@@ -29,7 +29,7 @@ type Compression = 'zstd' | 'gzip'
 
 export interface Encoding {
   /**
-   * Compress what is stored. `zstd` is smaller and faster (Node 22.15 or later); `gzip` works
+   * Compress what is stored. `zstd` is smaller and faster (needs Node 24: Node 22 does not notice some damaged zstd data); `gzip` works
    * everywhere. `from`: content shorter than this many bytes is not compressed (default 1024);
    * neither is content that compression does not make smaller.
    */
@@ -71,7 +71,7 @@ export class CannotDecode extends Error {
 }
 
 type Unpack = (bytes: Uint8Array, limit: number) => Promise<Buffer>
-// Absent in Node before 22.15.
+// Absent in Node before 22.15. Node 22 has it, but gives part of a cut-short object without an error: Node 24 is required.
 const zstd = { compress: zlib.zstdCompress as typeof zlib.zstdCompress | undefined, decompress: zlib.zstdDecompress as typeof zlib.zstdDecompress | undefined }
 const packers: Record<Compression, { pack?: (b: Uint8Array) => Promise<Buffer>; unpack?: Unpack }> = {
   zstd: {

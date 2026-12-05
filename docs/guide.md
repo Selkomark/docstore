@@ -36,7 +36,7 @@ The package is private and not on npm. An app adds it to its `package.json` from
 { "dependencies": { "@selkomark/docstore": "github:Selkomark/docstore#v0.1.0" } }
 ```
 
-There is no build step: the app must run TypeScript itself (tsx, Vite, Vitest). Node 22 or later.
+There is no build step: the app must run TypeScript itself (tsx, Vite, Vitest). Node 24 or later.
 
 Everything is made from three objects, each wrapping the one before:
 
@@ -283,7 +283,7 @@ const docs = new Documents(new DocCache(store))
 
 Your code still reads and writes text. What changes is what lies in the storage.
 
-**Compression.** `'zstd'` (Node 22.15 or later) or `'gzip'`. JSON usually becomes 4 to 10 times
+**Compression.** `'zstd'` (needs Node 24: Node 22 does not notice some damaged zstd data) or `'gzip'`. JSON usually becomes 4 to 10 times
 smaller, so large documents upload and download faster. Content under 1024 bytes
 (`{ with: 'zstd', from: 4096 }` to change that) and content that does not shrink is stored as
 plain text.
