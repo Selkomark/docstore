@@ -33,7 +33,9 @@ code reviews it. Small work (a few steps, one or two files): do it yourself.
   ```
 
 - Never commit or push to `main` directly, and never force-push it. This holds for small fixes
-  and documents too. GitHub does not enforce it, so it is on you.
+  and documents too. GitHub enforces it (a ruleset on `main` and `release/**`): changes arrive
+  only through a pull request whose `test` check passed, merged by squash; no force push, no
+  deletion, for the owner too. Do not change or bypass the ruleset.
 
 ## Pull requests and review
 
@@ -41,7 +43,8 @@ code reviews it. Small work (a few steps, one or two files): do it yourself.
 2. Run what CI runs and report the real results: `npm run typecheck`, `npm test`.
 3. Open a pull request into `main`: what changed, why, how it was checked, and whether anything
    stored or any export changes (a breaking change says so in its title).
-4. **The owner squash-merges.** Never merge, approve or enable auto-merge yourself.
+4. **The owner squash-merges** (the only kind of merge the repository allows; the branch is
+   deleted after). Never merge, approve or enable auto-merge yourself.
 
 ## Commits and pull request text
 
