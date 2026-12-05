@@ -13,6 +13,6 @@ library other projects embed; it knows nothing about any of them.
   by tests with fixed bytes. They change only on the owner's word, with old data still readable.
 - Apps pin released versions (`v0.1.0`) and roll back by pinning an older one: a change that apps
   get has a version and a `CHANGELOG.md` entry, and is released when the owner merges it.
-- The repository is public. Not on npm (`"private": true` in `package.json` keeps it off), and no
-  licence chosen yet: ask before publishing or adding one. Being public, nothing of any app or
+- The repository is public. Not on npm (`"private": true` in `package.json` keeps it off), under the
+  MIT licence: ask before publishing or changing the licence. Being public, nothing of any app or
   person goes in here: no real names, addresses, keys, bucket or account ids, also not in tests.

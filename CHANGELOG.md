@@ -3,6 +3,16 @@
 Every released version, newest first. Apps pin one: `github:Selkomark/docstore#v<version>`.
 How versions are chosen and released: `.claude/skills/ways-of-working/SKILL.md`.
 
+## 0.1.1
+
+- The MIT licence (`LICENSE`). Version 0.1.0 was released without one.
+- A compressed object that unpacks to nothing is reported as damaged (`CannotDecode`).
+- Node 24 or later is required: Node 22 does not notice zstd data that is cut short.
+
+**Moving to this version:** Nothing to do.
+
+**Going back:** Yes, to 0.1.0, with the data as it is.
+
 ## 0.1.0
 
 The first version in its own repository.
