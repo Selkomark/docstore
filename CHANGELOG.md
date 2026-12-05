@@ -3,6 +3,16 @@
 Every released version, newest first. Apps pin one: `github:Selkomark/docstore#v<version>`.
 How versions are chosen and released: `.claude/skills/ways-of-working/SKILL.md`.
 
+## 0.2.0
+
+- `createDocstore(config)`: the whole library from one configuration, with each feature a switch
+  (`cache`, `compress`, `encrypt`, `timing`), and `check()`, `sweep()` and `journal()` on what it
+  gives back. The pieces can still be put together by hand, as before.
+
+**Moving to this version:** Nothing to do.
+
+**Going back:** Yes, with the data as it is.
+
 ## 0.1.1
 
 - The MIT licence (`LICENSE`). Version 0.1.0 was released without one.

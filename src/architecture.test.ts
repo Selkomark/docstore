@@ -18,6 +18,7 @@ const LAYER: Record<string, number> = {
   'cache.ts': 2,
   'documents.ts': 3,
   'journal.ts': 4,
+  'docstore.ts': 5,
   'testing/stores.ts': 2,
   'testing/conformance.ts': 2,
   'testing/index.ts': 5,

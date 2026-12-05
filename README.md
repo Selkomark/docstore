@@ -10,7 +10,7 @@ Node 24 or later, TypeScript, ES modules. The source is used as it is: there is 
 so the app must run TypeScript itself (tsx, Vite, Vitest). The test kit (`/testing`) needs Vitest,
 and the S3 adapter `@aws-sdk/client-s3`: the app installs those itself.
 
-Versions: [CHANGELOG.md](CHANGELOG.md). An app pins one (`github:Selkomark/docstore#v0.1.0`) and goes
+Versions: [CHANGELOG.md](CHANGELOG.md). An app pins one (`github:Selkomark/docstore#v0.2.0`) and goes
 back by pinning an older one.
 
 Working on it: `CLAUDE.md` and `.claude/skills/` (architecture, ways of working).
@@ -36,9 +36,9 @@ The examples in the guide are run by `src/guide.test.ts`, so they stay true.
 ## In a few lines
 
 ```ts
-import { DiskStore, DocCache, Documents, ownerKind } from '@selkomark/docstore'
+import { createDocstore, ownerKind } from '@selkomark/docstore'
 
-const docs = new Documents(new DocCache(new DiskStore('./data')))
+const { documents: docs } = createDocstore({ storage: { disk: './data' } })
 const teams = ownerKind('teams')
 
 const team = teams.of('t_42') // throws for an id that could leave its folder
@@ -48,13 +48,26 @@ const key = `${teams.folder(team)}settings.json` // teams/t_42/settings.json
 await docs.update(key, JSON.parse, (now: { seats: number } | null) => ({ seats: (now?.seats ?? 0) + 1 }))
 ```
 
-For S3 or R2, swap the store: `new S3Store(bucket, clientConfig)` from `@selkomark/docstore/s3`
-(needs `@aws-sdk/client-s3`), with `s3FromEnv(process.env)` for the usual `S3_*` settings.
+Everything else is a switch in the same object, off unless asked for:
+
+```ts
+createDocstore({
+  storage: new S3Store(bucket, clientConfig), // or { disk: './data' }, or 'memory'
+  cache: { maxBytes: 150e6 },                 // or false
+  compress: 'zstd',
+  encrypt: { current: '2026', key },
+  timing: true,
+})
+```
+
+`S3Store` (S3, R2 and compatible) comes from `@selkomark/docstore/s3` and needs
+`@aws-sdk/client-s3`; `s3FromEnv(process.env)` reads the usual `S3_*` settings.
 
 ## The pieces
 
 | Piece | What it is for |
 |---|---|
+| `createDocstore` | Everything below set up from one configuration, each feature a switch. |
 | `BlobStore` | The interface every storage implements: `get`, `put` with a condition, `delete`, `list`. |
 | `MemoryStore` | In memory, for tests and trying things out. |
 | `DiskStore` | A folder on disk, for one server process. |
