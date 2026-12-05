@@ -5,6 +5,25 @@ Every export, by entry point. Usage is in [guide.md](guide.md); how it works is 
 
 ## `@selkomark/docstore`
 
+### `createDocstore`
+
+`createDocstore(config: DocstoreConfig): Docstore`
+
+| Config | Default | |
+|---|---|---|
+| `storage` | required | `'memory'`, `{ disk: folder }` or a `BlobStore`. |
+| `cache` | on, no limit | `{ maxBytes }` or `false`. |
+| `compress` | off | As `encodedStore`. Needs a `ByteStore`. |
+| `encrypt`, `unencrypted`, `maxBytes` | off | As `encodedStore`. |
+| `timing` | off | Wraps the store in `timedStore`. |
+| `checkFolder` | `_docstore/write-check/` | Where `check()` writes. |
+
+Gives `{ documents, cache, store, raw, check(), sweep(idleMs), journal(config) }`. `store` is what
+everything goes through; `raw` the storage as given. `journal` is `journalEngine` without `documents`.
+
+A storage that takes bytes is always read through `encodedStore`, also with `compress` and
+`encrypt` off, so objects stored either way stay readable.
+
 ### `BlobStore`
 
 The interface every storage implements.

@@ -32,12 +32,38 @@ across owners ("all orders over 100"): that needs a database.
 The package is not on npm. An app adds it to its `package.json` from this repository, by version:
 
 ```json
-{ "dependencies": { "@selkomark/docstore": "github:Selkomark/docstore#v0.1.0" } }
+{ "dependencies": { "@selkomark/docstore": "github:Selkomark/docstore#v0.2.0" } }
 ```
 
 There is no build step: the app must run TypeScript itself (tsx, Vite, Vitest). Node 24 or later.
 
-Everything is made from three objects, each wrapping the one before:
+One call sets everything up:
+
+```ts
+import { createDocstore } from '@selkomark/docstore'
+
+const { documents: docs, check } = createDocstore({ storage: { disk: './data' } })
+await check() // once, at start-up
+```
+
+That is a complete set-up for a small app with one server. Every feature is a switch in the same
+object, off unless asked for, and switching one needs no change to your code or your data:
+
+| Setting | |
+|---|---|
+| `storage` | `'memory'`, `{ disk: folder }`, or a store (`new S3Store(...)`, your own). The only one required. |
+| `cache` | This server's memory of the documents. On by default; `{ maxBytes }` to bound it, `false` for none. |
+| `compress` | `'zstd'`, `'gzip'` or `{ with, from }`. See *Compression and encryption*. |
+| `encrypt`, `unencrypted` | `{ current, key }`; and `'refuse'` once nothing unencrypted is left. |
+| `maxBytes` | The most a stored object may unpack to. |
+| `timing` | `true` to count and time the storage calls of a request (`measured`). |
+| `checkFolder` | Where `check()` writes its test objects. |
+
+It gives back `documents`, `cache`, `store`, `check()`, `sweep(idleMs)` and `journal(...)`
+([journal.md](journal.md)).
+
+The same can be built by hand, one object around the other, when an app needs something in
+between (the rest of this guide shows the pieces that way):
 
 ```ts
 import { DiskStore, DocCache, Documents } from '@selkomark/docstore'
@@ -46,8 +72,6 @@ const store = new DiskStore('./data') // where the data lives
 const cache = new DocCache(store) // this server's memory of it
 const docs = new Documents(cache) // safe reading and writing
 ```
-
-That is a complete set-up for a small app with one server. Everything below is optional.
 
 ## Choosing where the data lives
 

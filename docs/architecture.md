@@ -80,6 +80,7 @@ src/
   documents.ts      Documents, guardWrites, WritingStopped
   journal.ts        journalEngine: the change journal (docs/journal.md)
   owner.ts          ownerKind, Owner
+  docstore.ts       createDocstore: all of it from one configuration
   check.ts          checkStorage
   timed.ts          timedStore, measured
   s3-entry.ts       what `@selkomark/docstore/s3` exports
@@ -294,10 +295,8 @@ costs 1 MB per click: split it, or wait for the change journal.
 
 ## Where it is going
 
-1. **One configuration object**: `createDocstore({ storage, cache, journal, … })` with every
-   feature switchable, replacing the constructors and the positional options.
-2. **A build step**, so an app need not run TypeScript itself, and tests of the file layout.
-3. **Google Cloud Storage** as a store beside S3 (`GcsStore`, its own entry point): it has the
+1. **A build step**, so an app need not run TypeScript itself, and tests of the file layout.
+2. **Google Cloud Storage** as a store beside S3 (`GcsStore`, its own entry point): it has the
    conditional writes this needs (`ifGenerationMatch`), with generations in place of ETags.
    Until then GCS works through its S3-compatible endpoint only if that passes `checkStorage`.
-4. Not planned: running outside Node (Workers), and syncing with browsers.
+3. Not planned: running outside Node (Workers), and syncing with browsers.

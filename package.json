@@ -1,6 +1,6 @@
 {
   "name": "@selkomark/docstore",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Documents as JSON objects in a blob store (S3, R2, disk, memory), safe with concurrent writers",
   "license": "MIT",

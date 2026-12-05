@@ -10,6 +10,7 @@ import {
   MemoryStore,
   WritingStopped,
   checkStorage,
+  createDocstore,
   deriveKey,
   encodedStore,
   guardWrites,
@@ -45,6 +46,19 @@ describe('the guide', () => {
       await docs.update(key, JSON.parse, (now: { seats: number } | null) => ({ seats: (now?.seats ?? 0) + 1 }))
       const later = new Documents(new DocCache(new DiskStore(folder)))
       expect(JSON.parse((await later.read(key))!.body)).toEqual({ seats: 2 })
+    } finally {
+      await rm(folder, { recursive: true, force: true })
+    }
+  })
+
+  it('sets up from one configuration, with features as switches', async () => {
+    const folder = await mkdtemp(join(tmpdir(), 'docstore-guide-'))
+    try {
+      const { documents: docs, check } = createDocstore({ storage: { disk: folder } })
+      expect(await check()).toEqual([])
+      await docs.update('teams/t_42/settings.json', JSON.parse, (now: { seats: number } | null) => ({ seats: (now?.seats ?? 0) + 1 }))
+      const all = createDocstore({ storage: { disk: folder }, cache: { maxBytes: 150e6 }, compress: 'zstd', timing: true })
+      expect(JSON.parse((await all.documents.read('teams/t_42/settings.json'))!.body)).toEqual({ seats: 1 })
     } finally {
       await rm(folder, { recursive: true, force: true })
     }
