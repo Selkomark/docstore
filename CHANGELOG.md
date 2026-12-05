@@ -1,0 +1,19 @@
+# Changelog
+
+Every released version, newest first. Apps pin one: `github:Selkomark/docstore#v<version>`.
+How versions are chosen and released: `.claude/skills/ways-of-working/SKILL.md`.
+
+## 0.1.0
+
+The first version in its own repository.
+
+- Stores: `S3Store` (S3, R2 and compatible), `DiskStore`, `MemoryStore`, behind `BlobStore` and `ByteStore`.
+- `DocCache`, `Documents` (read-change-write with conditional writes), `guardWrites`.
+- `ownerKind`, `checkStorage`, `timedStore`.
+- `encodedStore`: compression (zstd, gzip) and encryption (AES-256-GCM), off unless asked for; `storeAgain`.
+- `journalEngine`: the change journal.
+- `/testing`: `storeConformance` and stores that are slow, fail or count.
+
+**Moving to this version:** Node 24 or later. From the copy inside Lingo: nothing else to do.
+
+**Going back:** not applicable.

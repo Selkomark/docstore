@@ -90,6 +90,9 @@ src/
     stores.ts       slowStore, failingStore, countingStore
 ```
 
+`src/architecture.test.ts` checks the layers: a file imports only files below it, and the AWS
+library and Vitest stay in their entry points.
+
 Three entry points, so that an app pays only for what it uses: the core imports nothing but
 Node's own modules; `/s3` needs `@aws-sdk/client-s3`; `/testing` needs Vitest.
 
