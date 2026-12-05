@@ -1,0 +1,38 @@
+{
+  "name": "@selkomark/docstore",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Documents as JSON objects in a blob store (S3, R2, disk, memory), safe with concurrent writers",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./s3": "./src/s3-entry.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "files": [
+    "src",
+    "docs",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@aws-sdk/client-s3": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@aws-sdk/client-s3": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1183.0",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
