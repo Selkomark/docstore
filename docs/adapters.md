@@ -1,7 +1,7 @@
 # Adding another storage
 
 docstore talks to storage through one small interface, `BlobStore`. To use a storage it does not
-ship with (Azure Blob Storage, Google Cloud Storage, a database table, anything with a
+ship with (Azure Blob Storage, a database table, anything with a
 compare-and-swap), implement that interface and run the conformance tests against it.
 
 ## What your storage must be able to do

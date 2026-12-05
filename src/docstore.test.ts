@@ -91,6 +91,15 @@ describe('createDocstore', () => {
     expect(storage.objects.get('t.json')!.body).toBe('{"ok":true}')
   })
 
+  it('passes on what to do with unencrypted objects and how much one may unpack to', async () => {
+    const storage = new MemoryStore()
+    await createDocstore({ storage, compress: 'zstd' }).documents.update('a.json', JSON.parse, () => JSON.parse(big))
+    const encrypt = { current: 'k', key: () => key }
+    await expect(createDocstore({ storage, encrypt, unencrypted: 'refuse' }).documents.read('a.json')).rejects.toThrow(/not encrypted/)
+    expect((await createDocstore({ storage, encrypt }).documents.read('a.json'))!.body).toBe(big)
+    await expect(createDocstore({ storage, maxBytes: 100 }).documents.read('a.json')).rejects.toThrow(/does not decompress/)
+  })
+
   it('makes a change journal on the same documents', async () => {
     const { documents, journal } = createDocstore({ storage: 'memory' })
     interface Note { id: string; text: string }

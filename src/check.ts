@@ -12,8 +12,8 @@ export async function checkStorage(store: BlobStore, folder = '_docstore/write-c
   const warnings: string[] = []
   const fail = (what: string) =>
     new Error(
-      `Your storage does not ${what}. Conditional writes (If-Match / If-None-Match on S3) are needed ` +
-        'so writers cannot overwrite each other; choose a storage that supports them (AWS S3, Cloudflare R2 and MinIO do).',
+      `Your storage does not ${what}. Conditional writes (If-Match / If-None-Match on S3, generation preconditions on Google Cloud Storage) are needed ` +
+        'so writers cannot overwrite each other; choose a storage that supports them (AWS S3, Cloudflare R2, MinIO and Google Cloud Storage do).',
     )
   try {
     const created = await store.put(key, '{"n":1}', { ifNoneMatch: '*' })
@@ -22,6 +22,8 @@ export async function checkStorage(store: BlobStore, folder = '_docstore/write-c
     if ((await store.put(key, '{"n":3}', { ifMatch: '"0000000000000000"' })).ok) throw fail('refuse an upload with a stale If-Match')
     const updated = await store.put(key, '{"n":4}', { ifMatch: created.etag })
     if (!updated.ok) throw fail('accept an upload with the current If-Match')
+    // The version just replaced: a real one, as a writer that read before the update would name.
+    if ((await store.put(key, '{"n":5}', { ifMatch: created.etag })).ok) throw fail('refuse an upload naming the version that was just replaced')
     const read = await store.get(key, updated.etag)
     if (read.status === 'ok')
       warnings.push('The provider ignores If-None-Match on downloads, so every read transfers the whole document (slower, still correct).')

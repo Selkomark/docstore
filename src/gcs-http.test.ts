@@ -17,7 +17,8 @@ let generation = 1_700_000_000_000_000
 let server: Server
 let endpoint = ''
 /** Changed by tests: leave the generation header out, fail some calls. */
-const quirks = { header: true, fail: 0, page: 1000 }
+const quirks = { header: true, fail: 0, throttle: 0, page: 1000, goneIs404: false, noGeneration: false, between: null as null | (() => void) }
+const generationLike = (v: string | null) => v === null || /^\d{1,19}$/.test(v)
 
 beforeAll(async () => {
   server = createServer((req, res) => {
@@ -35,7 +36,13 @@ beforeAll(async () => {
         quirks.fail--
         return error(503, 'Backend Error')
       }
+      if (quirks.throttle > 0) {
+        quirks.throttle--
+        return error(429, 'rateLimitExceeded')
+      }
       const q = url.searchParams
+      // As the service: a precondition that is no number is a bad request.
+      for (const name of ['ifGenerationMatch', 'ifGenerationNotMatch']) if (!generationLike(q.get(name))) return error(400, `Invalid long value: '${q.get(name)}'.`)
       const upload = /^\/upload\/storage\/v1\/b\/([^/]+)\/o$/.exec(url.pathname)
       const list = /^\/storage\/v1\/b\/([^/]+)\/o$/.exec(url.pathname)
       const one = /^\/storage\/v1\/b\/([^/]+)\/o\/([^/]+)$/.exec(url.pathname)
@@ -43,6 +50,7 @@ beforeAll(async () => {
         const name = q.get('name')!
         const o = objects.get(name)
         const want = q.get('ifGenerationMatch')
+        if (want !== null && want !== '0' && !o && quirks.goneIs404) return error(404, 'No such object')
         if (want !== null && (want === '0' ? !!o : String(o?.generation) !== want)) return error(412, 'At least one of the pre-conditions you specified did not hold.')
         const made = { body: Buffer.concat(parts), generation: ++generation, updated: new Date().toISOString(), type: req.headers['content-type'] ?? '' }
         objects.set(name, made)
@@ -70,7 +78,11 @@ beforeAll(async () => {
             return res.end()
           }
           if (q.has('ifGenerationMatch') && q.get('ifGenerationMatch') !== String(o.generation)) return error(412, 'conditionNotMet')
-          if (q.get('alt') !== 'media') return json(200, { generation: String(o.generation) })
+          if (q.get('alt') !== 'media') {
+            const answer = quirks.noGeneration ? {} : { generation: String(o.generation) }
+            quirks.between?.()
+            return json(200, answer)
+          }
           res.writeHead(200, { 'content-type': o.type, ...(quirks.header ? { 'x-goog-generation': String(o.generation) } : {}) })
           return res.end(o.body)
         }
@@ -152,7 +164,111 @@ describe('GcsStore', () => {
   })
 })
 
+describe('GcsStore, where the service is stricter than a stand-in', () => {
+  it('waits and sends again when it is throttled, also a write: the service did nothing', async () => {
+    const s = store({ prefix: 'throttle/' })
+    quirks.throttle = 2
+    const made = await s.put('a.json', '{"n":1}', { ifNoneMatch: '*' })
+    expect(made.ok).toBe(true)
+    quirks.throttle = 1
+    await s.delete('a.json')
+    expect(objects.has('throttle/a.json')).toBe(false)
+  })
+
+  it('does not send a delete again after a failure that may have deleted', async () => {
+    const s = store({ prefix: 'del/' })
+    await s.put('a.json', '{}')
+    seen.length = 0
+    quirks.fail = 1
+    await expect(s.delete('a.json')).rejects.toBeInstanceOf(GcsError)
+    expect(seen.filter((r) => r.method === 'DELETE')).toHaveLength(1)
+  })
+
+  it('never takes a version that is no generation for one: 0, text, or a number too long', async () => {
+    const s = store({ prefix: 'odd/' })
+    for (const version of ['0', '"abc"', '12345678901234567890123', '-1', '1.5']) {
+      seen.length = 0
+      expect(await s.put('new.json', '{}', { ifMatch: version })).toEqual({ ok: false, reason: 'conflict' })
+      expect(seen).toEqual([]) // refused here: the service is not asked
+    }
+    expect(objects.has('odd/new.json')).toBe(false)
+    await s.put('a.json', '{"n":1}')
+    for (const version of ['0', '"abc"', '12345678901234567890123']) expect(await s.get('a.json', version)).toMatchObject({ status: 'ok', body: '{"n":1}' })
+  })
+
+  it('takes "gone" for a conflict when a version was named, whichever way the service says it', async () => {
+    const s = store({ prefix: 'gone/' })
+    const made = await s.put('a.json', '{}')
+    await s.delete('a.json')
+    const etag = made.ok ? made.etag : ''
+    expect(await s.put('a.json', '{"n":2}', { ifMatch: etag })).toEqual({ ok: false, reason: 'conflict' })
+    quirks.goneIs404 = true
+    try {
+      expect(await s.put('a.json', '{"n":2}', { ifMatch: etag })).toEqual({ ok: false, reason: 'conflict' })
+    } finally {
+      quirks.goneIs404 = false
+    }
+    expect(objects.has('gone/a.json')).toBe(false)
+  })
+
+  it('without the generation header: gives content and version that belong together, also when the object changes between its calls', async () => {
+    const s = store({ prefix: 'race/' })
+    await s.put('a.json', '{"n":1}')
+    quirks.header = false
+    let changes = 2
+    quirks.between = () => {
+      if (changes-- > 0) objects.set('race/a.json', { ...objects.get('race/a.json')!, body: Buffer.from(`{"n":${10 - changes}}`), generation: ++generation })
+    }
+    try {
+      const found = await s.get('a.json')
+      const now = objects.get('race/a.json')!
+      expect(found).toEqual({ status: 'ok', body: now.body.toString(), etag: String(now.generation) })
+      quirks.between = null
+      expect(await s.get('a.json', String(now.generation))).toEqual({ status: 'not-modified' })
+      quirks.noGeneration = true
+      await expect(s.get('a.json')).rejects.toThrow(/gave no generation/)
+    } finally {
+      quirks.header = true
+      quirks.between = null
+      quirks.noGeneration = false
+    }
+  })
+
+  it('tries a read again when the connection fails, not a write; gives up on a call that hangs; refuses an empty key', async () => {
+    let calls = 0
+    const flaky = (async (url: string | URL | Request, init?: RequestInit) => {
+      if (++calls <= 2) throw new TypeError('fetch failed')
+      return fetch(url, init)
+    }) as typeof fetch
+    await store({ prefix: 'net/' }).put('a.json', '{}')
+    expect(await store({ prefix: 'net/', fetch: flaky }).get('a.json')).toMatchObject({ status: 'ok' })
+    calls = 0
+    await expect(store({ prefix: 'net/', fetch: flaky }).put('b.json', '{}')).rejects.toThrow('fetch failed')
+    expect(calls).toBe(1)
+    const hangs = ((_url: string | URL | Request, init?: RequestInit) => new Promise((_, reject) => init!.signal!.addEventListener('abort', () => reject(init!.signal!.reason)))) as typeof fetch
+    await expect(store({ fetch: hangs, timeoutMs: 20 }).put('c.json', '{}')).rejects.toThrow(/timeout|aborted/i)
+    await expect(store().get('')).rejects.toThrow(/cannot be empty/)
+  })
+
+  it('is asked, by the start-up check, to refuse a real version that was just replaced', async () => {
+    const s = store({ prefix: 'stale/' })
+    seen.length = 0
+    expect(await checkStorage(s)).toEqual([])
+    const named = seen.filter((r) => r.method === 'POST').map((r) => new URL(r.url, 'http://x').searchParams.get('ifGenerationMatch'))
+    // Create, create again, update on the current version, then the replaced version once more.
+    expect(named.slice(0, 2)).toEqual(['0', '0'])
+    expect(named).toHaveLength(4)
+    expect(named[3]).toBe(named[2])
+    expect(named[2]).toMatch(/^[1-9]\d+$/)
+  })
+})
+
 describe('gcsMetadataToken', () => {
+  it('says so when the metadata server cannot be reached', async () => {
+    const token = gcsMetadataToken({ fetch: (async () => { throw new TypeError('fetch failed') }) as typeof fetch })
+    await expect(token()).rejects.toThrow(/cannot be reached.*Google Cloud/)
+  })
+
   it('asks the metadata server once, and again a minute before the token runs out', async () => {
     let asked = 0
     let now = 0

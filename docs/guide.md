@@ -130,6 +130,19 @@ const store = new GcsStore({
   `check()` against your real bucket before you trust it with data; it proves the conditional
   writes there.
 
+Set the bucket up for it:
+
+| | Why |
+|---|---|
+| **Not public** | Public objects may be served from a cache for up to an hour, so a read could miss a write. |
+| **Soft delete off** (retention 0) | It is on by default and keeps, and bills, every replaced object for 7 days. Documents are replaced all the time. |
+| **Object versioning off**, or with a lifecycle rule that removes old versions | The same reason. |
+| On Compute Engine: an access scope that allows writing to storage | The default scope may be read-only. |
+
+Cloud Storage takes about one write a second to the same object. A document written more often
+than that is throttled: the store waits and sends again a few times, then the write fails with
+`GcsError` 429.
+
 **The folder on disk has limits a bucket does not:** one server process only (two processes
 writing one folder can lose changes), no keys that differ only in letter case, and a key cannot be
 both a document and a folder (`a` and `a/b`).

@@ -21,6 +21,9 @@ Every export, by entry point. Usage is in [guide.md](guide.md); how it works is 
 Gives `{ documents, cache, store, raw, check(), sweep(idleMs), journal(config) }`. `store` is what
 everything goes through; `raw` the storage as given. `journal` is `journalEngine` without `documents`.
 
+Give `storage` the store itself, not one wrapped in something that hides `getBytes`/`putBytes`
+(`timedStore`, say: use `timing: true`), or compressed objects cannot be read.
+
 A storage that takes bytes is always read through `encodedStore`, also with `compress` and
 `encrypt` off, so objects stored either way stay readable.
 
@@ -224,7 +227,7 @@ Needs nothing but Node's `fetch`.
 
 | Export | |
 |---|---|
-| `new GcsStore({ bucket, prefix?, token?, endpoint?, fetch? })` | A `ByteStore` on Google Cloud Storage (JSON API). Versions are generations; conditional writes are `ifGenerationMatch`. Reads and listings are tried again when the service answers 429 or 5xx; writes never are. |
+| `new GcsStore({ bucket, prefix?, token?, endpoint?, fetch?, timeoutMs? })` | A `ByteStore` on Google Cloud Storage (JSON API). Versions are generations; conditional writes are `ifGenerationMatch`. Reads and listings are tried again when the service is busy or failing (408, 429, 5xx, a failed connection); writes and deletes only when it answers 429 (throttled, nothing done). `timeoutMs` (30,000): how long one call may take. |
 | `gcsMetadataToken({ fetch?, now? })` | A `token` function for code running on Google Cloud: asks the metadata server, keeps each token until a minute before it runs out. |
 | `GcsError` | Thrown for an answer that is an error: `status`, and Cloud Storage's message. |
 
