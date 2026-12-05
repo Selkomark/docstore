@@ -10,6 +10,9 @@ Node 24 or later, TypeScript, ES modules. The source is used as it is: there is 
 so the app must run TypeScript itself (tsx, Vite, Vitest). The test kit (`/testing`) needs Vitest,
 and the S3 adapter `@aws-sdk/client-s3`: the app installs those itself.
 
+Versions: [CHANGELOG.md](CHANGELOG.md). An app pins one (`github:Selkomark/docstore#v0.1.0`) and goes
+back by pinning an older one.
+
 Working on it: `CLAUDE.md` and `.claude/skills/` (architecture, ways of working).
 
 ```sh

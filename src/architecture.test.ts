@@ -33,7 +33,7 @@ const importsOf = (source: string) => [...source.matchAll(/(?:^|\n)\s*(?:import|
 function violations(all: { path: string; source: string }[]) {
   const out: string[] = []
   for (const { path, source } of all) {
-    if (path.endsWith('.test.ts')) continue
+    if (path.endsWith('.test.ts')) continue // tests may import anything of the library
     if (!(path in LAYER)) out.push(`${path} has no layer: add it to LAYER and to docs/architecture.md`)
     for (const spec of importsOf(source)) {
       if (spec.startsWith('node:')) continue
