@@ -87,7 +87,8 @@ Check that the tag and release exist. Never tag by hand what was not merged.
   by the next version.
 - **Old lines can still be fixed.** If an app cannot move up yet, branch `release/0.3` from tag
   `v0.3.1`, fix there through a pull request into that branch, release `v0.3.2`.
-- Not published to npm, private, licence undecided: ask before changing any of these.
+- The repository is public; it is not published to npm and has no licence yet: ask before
+  changing any of these. Nothing of an app or a person goes in a commit, a pull request or an issue.
 
 ### Going back must stay possible
 

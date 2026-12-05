@@ -29,8 +29,7 @@ across owners ("all orders over 100"): that needs a database.
 
 ## Set-up
 
-The package is private and not on npm. An app adds it to its `package.json` from this repository
-(the machine that installs needs access to it), or from a copy of it in a folder:
+The package is not on npm. An app adds it to its `package.json` from this repository, by version:
 
 ```json
 { "dependencies": { "@selkomark/docstore": "github:Selkomark/docstore#v0.1.0" } }
