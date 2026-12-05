@@ -218,6 +218,16 @@ Needs `@aws-sdk/client-s3`.
 | `s3FromEnv(env): S3Settings \| null` | `{ bucket, prefix, client, describe }` from `S3_*` variables (listed in the guide); `null` without `S3_BUCKET`. Throws for half a key pair or an unknown `S3_CHECKSUMS`. |
 | `classifyS3Error(err)` | `'not-modified' \| 'missing' \| 'conflict' \| null`: what a provider's error means. |
 
+## `@selkomark/docstore/gcs`
+
+Needs nothing but Node's `fetch`.
+
+| Export | |
+|---|---|
+| `new GcsStore({ bucket, prefix?, token?, endpoint?, fetch? })` | A `ByteStore` on Google Cloud Storage (JSON API). Versions are generations; conditional writes are `ifGenerationMatch`. Reads and listings are tried again when the service answers 429 or 5xx; writes never are. |
+| `gcsMetadataToken({ fetch?, now? })` | A `token` function for code running on Google Cloud: asks the metadata server, keeps each token until a minute before it runs out. |
+| `GcsError` | Thrown for an answer that is an error: `status`, and Cloud Storage's message. |
+
 ## `@selkomark/docstore/testing`
 
 `storeConformance` needs Vitest; the rest needs nothing.

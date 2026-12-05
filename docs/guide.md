@@ -32,7 +32,7 @@ across owners ("all orders over 100"): that needs a database.
 The package is not on npm. An app adds it to its `package.json` from this repository, by version:
 
 ```json
-{ "dependencies": { "@selkomark/docstore": "github:Selkomark/docstore#v0.2.0" } }
+{ "dependencies": { "@selkomark/docstore": "github:Selkomark/docstore#v0.3.0" } }
 ```
 
 There is no build step: the app must run TypeScript itself (tsx, Vite, Vitest). Node 24 or later.
@@ -79,6 +79,7 @@ const docs = new Documents(cache) // safe reading and writing
 |---|---|---|
 | A folder on disk | One server process, no bucket. | `new DiskStore('./data')` |
 | S3, Cloudflare R2, MinIO, Backblaze B2… | Several servers, or you want the provider to keep the data safe. | `new S3Store(bucket, clientConfig, prefix)` |
+| Google Cloud Storage | The same, on Google Cloud. | `new GcsStore({ bucket, token })` |
 | Memory | Tests, and trying things out. Gone when the process stops. | `new MemoryStore()` |
 | Anything else | You have another storage with conditional writes. | [Write an adapter](adapters.md) |
 
@@ -106,6 +107,28 @@ console.log(`Storage: ${settings.describe}`) // no secrets in it
 | `S3_PREFIX` | A prefix for every key, for example `staging/`. |
 
 You can also build the client configuration yourself and skip `s3FromEnv`.
+
+**Google Cloud Storage** is in its own entry point and needs no package: it uses `fetch`.
+
+```ts
+import { GcsStore, gcsMetadataToken } from '@selkomark/docstore/gcs'
+
+const store = new GcsStore({
+  bucket: process.env.GCS_BUCKET!,
+  prefix: 'staging/',          // optional
+  token: gcsMetadataToken(),   // on Cloud Run, Compute Engine, GKE: the service account it runs as
+})
+```
+
+- The service account needs the *Storage Object User* role on the bucket.
+- Outside Google Cloud, give `token` a function that returns an access token, for example from
+  `google-auth-library`: `token: async () => (await auth.getAccessToken())!`.
+- For an emulator (fake-gcs-server), set `endpoint` and leave `token` out.
+- Versions are the objects' generations. A document moved from another storage gets new versions;
+  nothing else changes.
+- **New in 0.3.0 and tested against a stand-in for the service, not the service itself.** Run
+  `check()` against your real bucket before you trust it with data; it proves the conditional
+  writes there.
 
 **The folder on disk has limits a bucket does not:** one server process only (two processes
 writing one folder can lose changes), no keys that differ only in letter case, and a key cannot be

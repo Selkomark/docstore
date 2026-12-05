@@ -3,6 +3,18 @@
 Every released version, newest first. Apps pin one: `github:Selkomark/docstore#v<version>`.
 How versions are chosen and released: `.claude/skills/ways-of-working/SKILL.md`.
 
+## 0.3.0
+
+- `GcsStore` (`@selkomark/docstore/gcs`): Google Cloud Storage as a store, through its JSON API
+  with plain `fetch` (no package to install), and `gcsMetadataToken()` for code running on Google
+  Cloud. Tested against a stand-in built from the documented API, not yet against the service:
+  run `check()` on your bucket first.
+
+**Moving to this version:** Nothing to do. To move data from S3 to Cloud Storage, copy the objects
+as they are (same keys, same bytes): versions are new, everything else is the same.
+
+**Going back:** Yes, with the data as it is.
+
 ## 0.2.0
 
 - `createDocstore(config)`: the whole library from one configuration, with each feature a switch
