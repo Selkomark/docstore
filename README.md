@@ -1,6 +1,6 @@
 # @selkomark/docstore
 
-Documents kept as JSON objects in a blob store (S3, Cloudflare R2, a folder on disk, memory),
+Documents kept as JSON objects in a blob store (S3, Cloudflare R2, Google Cloud Storage, a folder on disk, memory),
 written so that concurrent writers never lose each other's changes. No database server: the store
 is the only source of truth, so any number of app servers can run side by side.
 
@@ -10,7 +10,7 @@ Node 24 or later, TypeScript, ES modules. The source is used as it is: there is 
 so the app must run TypeScript itself (tsx, Vite, Vitest). The test kit (`/testing`) needs Vitest,
 and the S3 adapter `@aws-sdk/client-s3`: the app installs those itself.
 
-Versions: [CHANGELOG.md](CHANGELOG.md). An app pins one (`github:Selkomark/docstore#v0.2.0`) and goes
+Versions: [CHANGELOG.md](CHANGELOG.md). An app pins one (`github:Selkomark/docstore#v0.3.0`) and goes
 back by pinning an older one.
 
 Working on it: `CLAUDE.md` and `.claude/skills/` (architecture, ways of working).
@@ -61,7 +61,8 @@ createDocstore({
 ```
 
 `S3Store` (S3, R2 and compatible) comes from `@selkomark/docstore/s3` and needs
-`@aws-sdk/client-s3`; `s3FromEnv(process.env)` reads the usual `S3_*` settings.
+`@aws-sdk/client-s3`; `s3FromEnv(process.env)` reads the usual `S3_*` settings. `GcsStore`
+(Google Cloud Storage) comes from `@selkomark/docstore/gcs` and needs no package.
 
 ## The pieces
 
@@ -72,6 +73,7 @@ createDocstore({
 | `MemoryStore` | In memory, for tests and trying things out. |
 | `DiskStore` | A folder on disk, for one server process. |
 | `S3Store` (`/s3`) | S3 and S3-compatible storage. |
+| `GcsStore` (`/gcs`) | Google Cloud Storage. |
 | `encodedStore` | Optional: compresses (zstd, gzip) and/or encrypts (AES-256-GCM) what is stored. Off unless asked for; plain objects stay readable. |
 | `DocCache` | Optional memory in front of a store. Every read still asks the store "changed since this version?", so a server never serves what another has overwritten. Bounded by `maxBytes`. |
 | `Documents` | Read-change-write of one JSON document with conditional writes and retries; safe deletes. |

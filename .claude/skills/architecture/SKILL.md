@@ -16,12 +16,12 @@ Each file imports only files below it (`src/architecture.test.ts`):
 journal.ts      the change journal
 documents.ts    read-change-write, guardWrites
 cache.ts        this server's copies
-encoded.ts  timed.ts  check.ts  disk.ts  s3.ts      around or on a store
+encoded.ts  timed.ts  check.ts  disk.ts  s3.ts  gcs.ts      around or on a store
 store.ts        BlobStore, ByteStore, MemoryStore    owner.ts (imports nothing)
 ```
 
 - The core (`src/index.ts`) imports nothing but Node's own modules. `@aws-sdk/client-s3` only in
-  `s3.ts` and `s3config.ts` (entry point `/s3`); Vitest only in `testing/conformance.ts` and tests
+  `s3.ts` and `s3config.ts` (entry point `/s3`); `gcs.ts` uses only `fetch` (entry point `/gcs`); Vitest only in `testing/conformance.ts` and tests
   (entry point `/testing`).
 - Nothing here knows an app: no framework, no schema library, no app's words in names or messages.
 - Node 24 or later. No build step: the source is what apps import.
@@ -44,7 +44,7 @@ store.ts        BlobStore, ByteStore, MemoryStore    owner.ts (imports nothing)
 
 ## Adding an export
 
-1. Code in the right layer, exported from `src/index.ts` (or `s3-entry.ts`, `testing/index.ts`).
+1. Code in the right layer, exported from `src/index.ts` (or `s3-entry.ts`, `gcs-entry.ts`, `testing/index.ts`).
 2. Tests first. An example in `docs/guide.md` gets a twin in `src/guide.test.ts`.
 3. `docs/reference.md` (the signature), `docs/guide.md` (how to use it), `docs/architecture.md`
    (if a layer or guarantee changes), the README's table of pieces.

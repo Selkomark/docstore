@@ -21,6 +21,9 @@ Every export, by entry point. Usage is in [guide.md](guide.md); how it works is 
 Gives `{ documents, cache, store, raw, check(), sweep(idleMs), journal(config) }`. `store` is what
 everything goes through; `raw` the storage as given. `journal` is `journalEngine` without `documents`.
 
+Give `storage` the store itself, not one wrapped in something that hides `getBytes`/`putBytes`
+(`timedStore`, say: use `timing: true`), or compressed objects cannot be read.
+
 A storage that takes bytes is always read through `encodedStore`, also with `compress` and
 `encrypt` off, so objects stored either way stay readable.
 
@@ -217,6 +220,16 @@ Needs `@aws-sdk/client-s3`.
 | `new S3Store(bucket: string, config: S3ClientConfig = {}, prefix = '')` | A `BlobStore` on S3 or anything S3-compatible. `prefix` is put before every key. Objects are written as `application/json`. |
 | `s3FromEnv(env): S3Settings \| null` | `{ bucket, prefix, client, describe }` from `S3_*` variables (listed in the guide); `null` without `S3_BUCKET`. Throws for half a key pair or an unknown `S3_CHECKSUMS`. |
 | `classifyS3Error(err)` | `'not-modified' \| 'missing' \| 'conflict' \| null`: what a provider's error means. |
+
+## `@selkomark/docstore/gcs`
+
+Needs nothing but Node's `fetch`.
+
+| Export | |
+|---|---|
+| `new GcsStore({ bucket, prefix?, token?, endpoint?, fetch?, timeoutMs? })` | A `ByteStore` on Google Cloud Storage (JSON API). Versions are generations; conditional writes are `ifGenerationMatch`. Reads and listings are tried again when the service is busy or failing (408, 429, 5xx, a failed connection); writes and deletes only when it answers 429 (throttled, nothing done). `timeoutMs` (30,000): how long one call may take. |
+| `gcsMetadataToken({ fetch?, now? })` | A `token` function for code running on Google Cloud: asks the metadata server, keeps each token until a minute before it runs out. |
+| `GcsError` | Thrown for an answer that is an error: `status`, and Cloud Storage's message. |
 
 ## `@selkomark/docstore/testing`
 

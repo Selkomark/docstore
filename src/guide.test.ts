@@ -64,6 +64,19 @@ describe('the guide', () => {
     }
   })
 
+  it('uses Google Cloud Storage from its own entry point', async () => {
+    const { GcsStore, gcsMetadataToken } = await import('./gcs-entry.js')
+    const asked: string[] = []
+    const store = new GcsStore({
+      bucket: 'my-bucket',
+      prefix: 'staging/',
+      token: gcsMetadataToken({ fetch: (async () => new Response(JSON.stringify({ access_token: 't', expires_in: 3600 }))) as typeof fetch }),
+      fetch: (async (url: string | URL | Request) => (asked.push(String(url)), new Response('', { status: 404 }))) as typeof fetch,
+    })
+    expect(await store.get('teams/t_42/settings.json')).toEqual({ status: 'missing' })
+    expect(asked).toEqual(['https://storage.googleapis.com/storage/v1/b/my-bucket/o/staging%2Fteams%2Ft_42%2Fsettings.json?alt=media'])
+  })
+
   it('makes owners from checked ids only, of one kind', () => {
     const teams = ownerKind('teams')
     const accounts = ownerKind('accounts', /^acc_[a-z0-9]{12}$/)

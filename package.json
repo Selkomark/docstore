@@ -1,13 +1,14 @@
 {
   "name": "@selkomark/docstore",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Documents as JSON objects in a blob store (S3, R2, disk, memory), safe with concurrent writers",
+  "description": "Documents as JSON objects in a blob store (S3, R2, Google Cloud Storage, disk, memory), safe with concurrent writers",
   "license": "MIT",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./s3": "./src/s3-entry.ts",
+    "./gcs": "./src/gcs-entry.ts",
     "./testing": "./src/testing/index.ts"
   },
   "files": [

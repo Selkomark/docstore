@@ -45,12 +45,14 @@ flowchart TB
   enc["encodedStore (optional): compresses and encrypts what is stored"]
   store["BlobStore: get, put with a condition, delete, list"]
   s3["S3Store"]
+  gcs["GcsStore"]
   disk["DiskStore"]
   mem["MemoryStore"]
   other["your adapter"]
 
   app --> journal --> docs --> cache --> timed --> enc --> store
   store --- s3
+  store --- gcs
   store --- disk
   store --- mem
   store --- other
@@ -86,6 +88,8 @@ src/
   s3-entry.ts       what `@selkomark/docstore/s3` exports
   s3.ts             S3Store, classifyS3Error      (the only file that imports the AWS library)
   s3config.ts       s3FromEnv
+  gcs-entry.ts      what `@selkomark/docstore/gcs` exports
+  gcs.ts            GcsStore, gcsMetadataToken, GcsError   (plain fetch: no package)
   testing/          what `@selkomark/docstore/testing` exports
     conformance.ts  storeConformance: the tests every BlobStore must pass
     stores.ts       slowStore, failingStore, countingStore
@@ -94,8 +98,8 @@ src/
 `src/architecture.test.ts` checks the layers: a file imports only files below it, and the AWS
 library and Vitest stay in their entry points.
 
-Three entry points, so that an app pays only for what it uses: the core imports nothing but
-Node's own modules; `/s3` needs `@aws-sdk/client-s3`; `/testing` needs Vitest.
+Four entry points, so that an app pays only for what it uses: the core imports nothing but
+Node's own modules; `/s3` needs `@aws-sdk/client-s3`; `/gcs` needs nothing; `/testing` needs Vitest.
 
 Two parts use Node's `AsyncLocalStorage` (`documents.ts` for `guardWrites`, `timed.ts`), and
 `disk.ts` uses the file system. That is what ties the package to Node.
@@ -296,7 +300,6 @@ costs 1 MB per click: split it, or wait for the change journal.
 ## Where it is going
 
 1. **A build step**, so an app need not run TypeScript itself, and tests of the file layout.
-2. **Google Cloud Storage** as a store beside S3 (`GcsStore`, its own entry point): it has the
-   conditional writes this needs (`ifGenerationMatch`), with generations in place of ETags.
-   Until then GCS works through its S3-compatible endpoint only if that passes `checkStorage`.
+2. **`GcsStore` proven on a real bucket**: it is tested against a stand-in built from the
+   documented API; a run of the conformance suite against Cloud Storage itself is still to do.
 3. Not planned: running outside Node (Workers), and syncing with browsers.

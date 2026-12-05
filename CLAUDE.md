@@ -4,7 +4,7 @@
 library other projects embed; it knows nothing about any of them.
 
 - Before changing code or tests, read `docs/architecture.md` and follow the `architecture` skill
-  (layers, the three entry points, stored layouts). `src/architecture.test.ts` enforces the imports.
+  (layers, the entry points, stored layouts). `src/architecture.test.ts` enforces the imports.
 - Before changing, committing or pushing anything, follow the `ways-of-working` skill: work on
   `feature/<name>` from `main`, open a pull request, and leave the merge to the owner.
 - Every export is in `docs/reference.md`, every example of `docs/guide.md` and the README runs in

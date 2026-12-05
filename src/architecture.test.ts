@@ -12,6 +12,8 @@ const LAYER: Record<string, number> = {
   'disk.ts': 1,
   's3.ts': 1,
   's3config.ts': 1,
+  'gcs.ts': 1,
+  'gcs-entry.ts': 5,
   'encoded.ts': 1,
   'timed.ts': 1,
   'check.ts': 1,
