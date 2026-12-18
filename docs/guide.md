@@ -29,13 +29,18 @@ across owners ("all orders over 100"): that needs a database.
 
 ## Set-up
 
-The package is not on npm. An app adds it to its `package.json` from this repository, by version:
+The package is not on npm yet. An app adds a released version to its `package.json` from GitHub,
+as the built package attached to the release, or as the tagged source, which npm builds on install:
 
 ```json
-{ "dependencies": { "@selkomark/docstore": "github:Selkomark/docstore#v0.3.0" } }
+{ "dependencies": { "@selkomark/docstore": "https://github.com/Selkomark/docstore/releases/download/v0.4.0/selkomark-docstore-0.4.0.tgz" } }
 ```
 
-There is no build step: the app must run TypeScript itself (tsx, Vite, Vitest). Node 24 or later.
+```json
+{ "dependencies": { "@selkomark/docstore": "github:Selkomark/docstore#v0.4.0" } }
+```
+
+It is JavaScript with type declarations, so plain Node runs it. Node 24 or later.
 
 One call sets everything up:
 

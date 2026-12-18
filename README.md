@@ -4,21 +4,36 @@ Documents kept as JSON objects in a blob store (S3, Cloudflare R2, Google Cloud 
 written so that concurrent writers never lose each other's changes. No database server: the store
 is the only source of truth, so any number of app servers can run side by side.
 
-[MIT licence](LICENSE). Not published to npm: apps install it from this repository by version (below).
+[MIT licence](LICENSE). Node 24 or later, ES modules, written in TypeScript and shipped as
+JavaScript with type declarations, so it runs in plain Node. The test kit (`/testing`) needs
+Vitest, and the S3 adapter `@aws-sdk/client-s3`: the app installs those itself.
 
-Node 24 or later, TypeScript, ES modules. The source is used as it is: there is no build step yet,
-so the app must run TypeScript itself (tsx, Vite, Vitest). The test kit (`/testing`) needs Vitest,
-and the S3 adapter `@aws-sdk/client-s3`: the app installs those itself.
+## Install
 
-Versions: [CHANGELOG.md](CHANGELOG.md). An app pins one (`github:Selkomark/docstore#v0.3.0`) and goes
-back by pinning an older one.
+Not published to npm yet. Install a released version from GitHub, either the built package attached
+to the release:
 
-Working on it: `CLAUDE.md` and `.claude/skills/` (architecture, ways of working).
+```sh
+npm install https://github.com/Selkomark/docstore/releases/download/v0.4.0/selkomark-docstore-0.4.0.tgz
+```
+
+or the tagged source, which npm builds on install:
+
+```sh
+npm install github:Selkomark/docstore#v0.4.0
+```
+
+Versions: [CHANGELOG.md](CHANGELOG.md). An app pins one and goes back by pinning an older one.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
 
 ```sh
 npm ci
 npm run typecheck
 npm test
+npm run test:package   # builds dist/ and loads every entry point in plain Node
 ```
 
 ## Documentation

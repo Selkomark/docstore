@@ -1,26 +1,43 @@
 {
   "name": "@selkomark/docstore",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Documents as JSON objects in a blob store (S3, R2, Google Cloud Storage, disk, memory), safe with concurrent writers",
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./s3": "./src/s3-entry.ts",
-    "./gcs": "./src/gcs-entry.ts",
-    "./testing": "./src/testing/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./s3": {
+      "types": "./dist/s3-entry.d.ts",
+      "default": "./dist/s3-entry.js"
+    },
+    "./gcs": {
+      "types": "./dist/gcs-entry.d.ts",
+      "default": "./dist/gcs-entry.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    }
   },
   "files": [
+    "dist",
     "src",
+    "!src/**/*.test.ts",
     "docs",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "test:package": "npm run build && node scripts/check-package.mjs"
   },
   "peerDependencies": {
     "@aws-sdk/client-s3": "^3.0.0"
@@ -38,5 +55,24 @@
   },
   "engines": {
     "node": ">=24"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Selkomark/docstore.git"
+  },
+  "homepage": "https://github.com/Selkomark/docstore#readme",
+  "bugs": {
+    "url": "https://github.com/Selkomark/docstore/issues"
+  },
+  "keywords": [
+    "s3",
+    "r2",
+    "gcs",
+    "google-cloud-storage",
+    "json",
+    "document-store",
+    "blob-store",
+    "typescript",
+    "concurrency"
+  ]
 }

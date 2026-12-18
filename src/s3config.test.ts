@@ -17,9 +17,9 @@ describe('storage settings', () => {
     expect(storageFromEnv({ S3_BUCKET: 'b', AWS_REGION: 'eu-central-1' })!.client.region).toBe('eu-central-1')
   })
 
-  it('Sevalla / Cloudflare R2: region "auto", own keys, conservative checksums', () => {
+  it('Cloudflare R2 and similar: region "auto", own keys, conservative checksums', () => {
     const s = storageFromEnv({
-      S3_BUCKET: 'lingo',
+      S3_BUCKET: 'docs',
       S3_ENDPOINT: 'https://abc123.r2.cloudflarestorage.com',
       S3_ACCESS_KEY_ID: 'id',
       S3_SECRET_ACCESS_KEY: 'secret',
@@ -31,7 +31,7 @@ describe('storage settings', () => {
       requestChecksumCalculation: 'WHEN_REQUIRED',
       credentials: { accessKeyId: 'id', secretAccessKey: 'secret' },
     })
-    expect(s.describe).toBe('bucket "lingo" at abc123.r2.cloudflarestorage.com (region auto)')
+    expect(s.describe).toBe('bucket "docs" at abc123.r2.cloudflarestorage.com (region auto)')
     expect(s.describe).not.toContain('secret')
   })
 

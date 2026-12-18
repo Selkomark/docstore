@@ -40,7 +40,8 @@ code reviews it. Small work (a few steps, one or two files): do it yourself.
 ## Pull requests and review
 
 1. Commit and push to the feature branch.
-2. Run what CI runs and report the real results: `npm run typecheck`, `npm test`.
+2. Run what CI runs and report the real results: `npm run typecheck`, `npm test`,
+   `npm run test:package`.
 3. Open a pull request into `main`: what changed, why, how it was checked, and whether anything
    stored or any export changes (a breaking change says so in its title).
 4. **The owner squash-merges** (the only kind of merge the repository allows; the branch is
@@ -57,7 +58,7 @@ Every app pins one released version and moves to another when it chooses, so a b
 undone by pinning the one before:
 
 ```json
-{ "dependencies": { "@selkomark/docstore": "github:Selkomark/docstore#v0.3.1" } }
+{ "dependencies": { "@selkomark/docstore": "github:Selkomark/docstore#v0.4.1" } }
 ```
 
 ### What gets a version
@@ -83,7 +84,8 @@ the Node version) is a release. Documents, tests, CI and `.claude/` alone are no
 ### After the owner merges
 
 The owner's merge is the approval to release. The `release` workflow then tags the merge
-commit `v<version>` and publishes a GitHub release with that version's part of the changelog.
+commit `v<version>` and publishes a GitHub release with that version's part of the changelog and
+the built package (`npm pack`) attached.
 Check that the tag and release exist. Never tag by hand what was not merged.
 
 - **A released version never changes.** Never move, delete or re-use a tag. A mistake is fixed
@@ -100,7 +102,7 @@ An app that rolls back runs the older library on data the newer one wrote. So:
 - **Data written by any earlier version stays readable**, always.
 - **A new stored layout is released in two versions**: first one that can read it and does not
   write it, then one that writes it. An app that goes back one version can still read
-  everything. (Compression was released to Lingo this way.)
+  everything. (Compression was released this way.)
 - A version that an app cannot go back from with its data as it is says so in **Going back**,
   and the owner decides.
 

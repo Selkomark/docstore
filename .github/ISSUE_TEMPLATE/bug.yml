@@ -1,0 +1,25 @@
+name: Bug
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Docstore version
+      placeholder: 0.4.0
+    validations:
+      required: true
+  - type: dropdown
+    id: storage
+    attributes:
+      label: Storage
+      options: [S3 or S3-compatible, Google Cloud Storage, Disk, Memory, Own adapter]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: Steps or a short code sample. Leave out keys, bucket names and real data.
+    validations:
+      required: true
