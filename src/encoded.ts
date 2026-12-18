@@ -77,7 +77,15 @@ const packers: Record<Compression, { pack?: (b: Uint8Array) => Promise<Buffer>; 
   zstd: {
     // With zstd's own checksum of the content: without it, a damaged object mostly decompresses to different text, unnoticed.
     pack: zstd.compress && ((b) => promisify(zstd.compress!)(b, { params: { [zlib.constants.ZSTD_c_checksumFlag]: 1 } })),
-    unpack: zstd.decompress && ((b, limit) => promisify(zstd.decompress!)(b, { maxOutputLength: limit })),
+    // The frame must be whole first: some Node 24 releases decompress a frame missing the end of its
+    // checksum without an error, so an object cut short would read as whole.
+    unpack:
+      zstd.decompress &&
+      ((b, limit) => {
+        const end = zstdFrameEnd(b)
+        if (end !== b.length) return Promise.reject(new Error(end === null ? 'the zstd frame is damaged or cut short' : 'there are bytes after the zstd frame'))
+        return promisify(zstd.decompress!)(b, { maxOutputLength: limit })
+      }),
   },
   gzip: { pack: (b) => promisify(zlib.gzip)(b), unpack: (b, limit) => promisify(zlib.gunzip)(b, { maxOutputLength: limit }) },
 }
@@ -228,4 +236,30 @@ export async function storeAgain(store: BlobStore, prefix = ''): Promise<{ writt
     }
   }
   return done
+}
+
+/**
+ * Where a single zstd frame that starts at the first byte ends, from its header and block headers
+ * (RFC 8878, section 3.1.1), or null if it is not one or is cut short. Reads no content.
+ */
+export function zstdFrameEnd(b: Uint8Array): number | null {
+  if (b.length < 6 || b[0] !== 0x28 || b[1] !== 0xb5 || b[2] !== 0x2f || b[3] !== 0xfd) return null
+  const fhd = b[4]
+  if (fhd & 0b1000) return null // reserved bit
+  const singleSegment = (fhd >> 5) & 1
+  const checksum = (fhd >> 2) & 1
+  const dictIdSize = [0, 1, 2, 4][fhd & 0b11]
+  const contentSizeSize = [singleSegment ? 1 : 0, 2, 4, 8][fhd >> 6]
+  let at = 5 + (singleSegment ? 0 : 1) + dictIdSize + contentSizeSize
+  for (;;) {
+    if (at + 3 > b.length) return null
+    const header = b[at] | (b[at + 1] << 8) | (b[at + 2] << 16)
+    const type = (header >> 1) & 0b11
+    if (type === 3) return null // reserved block type
+    at += 3 + (type === 1 ? 1 : header >>> 3)
+    if (at > b.length) return null
+    if (header & 1) break // the last block
+  }
+  at += checksum ? 4 : 0
+  return at > b.length ? null : at
 }

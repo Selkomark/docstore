@@ -4,6 +4,18 @@ Every released version, newest first. Apps pin one: the release's
 `selkomark-docstore-<version>.tgz`, or `github:Selkomark/docstore#v<version>` (from 0.4.0 on).
 How versions are chosen and released: `.claude/skills/ways-of-working/SKILL.md`.
 
+## 0.4.1
+
+- Fixed: a zstd-compressed object cut short at the very end (inside zstd's checksum) could be read
+  back as if it were whole on Node 24 releases before about 24.14, which decompress such a frame
+  without an error. The frame is now checked to be complete before it is decompressed, on every
+  Node. Gzip objects and encrypted objects were not affected.
+- CI tests on the oldest supported Node (24.0.0) as well as the newest Node 24.
+
+**Moving to this version:** Nothing to do.
+
+**Going back:** Yes, with the data as it is.
+
 ## 0.4.0
 
 **Breaking for how apps install it; no change to the API or to stored data.**
