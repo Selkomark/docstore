@@ -1,6 +1,6 @@
 /**
  * The real S3Store and AWS SDK against a minimal local S3-style HTTP server, to check how
- * the SDK reports 304/404/412 and what it sends to a custom endpoint (like Sevalla / R2).
+ * the SDK reports 304/404/412 and what it sends to a custom endpoint (like R2 or MinIO).
  */
 import { createServer, type IncomingMessage, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -26,7 +26,7 @@ beforeAll(async () => {
       const body = Buffer.concat(parts)
       seen.push({ method: req.method!, url: req.url!, headers: req.headers })
       const url = new URL(req.url!, 'http://x')
-      const key = decodeURIComponent(url.pathname.replace(/^\/lingo\//, ''))
+      const key = decodeURIComponent(url.pathname.replace(/^\/docs\//, ''))
       const o = objects.get(key)
       const send = (status: number, text: string | Buffer = '', headers: Record<string, string> = {}) => {
         res.writeHead(status, { 'content-type': 'application/xml', ...headers })
@@ -66,7 +66,7 @@ beforeAll(async () => {
 afterAll(() => new Promise<void>((r) => server.close(() => r())))
 
 function store() {
-  const s = storageFromEnv({ S3_BUCKET: 'lingo', S3_ENDPOINT: endpoint, S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's' })!
+  const s = storageFromEnv({ S3_BUCKET: 'docs', S3_ENDPOINT: endpoint, S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's' })!
   return new S3Store(s.bucket, s.client, s.prefix)
 }
 
@@ -90,7 +90,7 @@ describe('S3Store over HTTP with a custom endpoint', () => {
     seen.length = 0
     await store().put('x.json', '{}')
     const put = seen.find((r) => r.method === 'PUT')!
-    expect(new URL(put.url, 'http://x').pathname).toBe('/lingo/x.json')
+    expect(new URL(put.url, 'http://x').pathname).toBe('/docs/x.json')
     expect(put.headers.authorization).toMatch(/\/auto\/s3\/aws4_request/)
     expect(Object.keys(put.headers).some((h) => h.startsWith('x-amz-checksum-'))).toBe(false)
   })

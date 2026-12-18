@@ -14,13 +14,13 @@ const yes = (v: string | undefined) => v === '1' || v?.toLowerCase() === 'true'
 const no = (v: string | undefined) => v === '0' || v?.toLowerCase() === 'false'
 
 /**
- * S3 settings from the environment, for any S3-compatible provider: AWS, Sevalla and
+ * S3 settings from the environment, for any S3-compatible provider: AWS,
  * Cloudflare R2, MinIO, Backblaze B2, Wasabi, DigitalOcean Spaces, Hetzner, Scaleway…
  *
  *   S3_BUCKET            bucket name (required)
  *   S3_ENDPOINT          provider endpoint; leave unset for AWS
  *   S3_REGION            region; defaults to AWS_REGION, then "auto" with an endpoint
- *                        (R2/Sevalla) or "eu-north-1" on AWS
+ *                        (R2 and most others) or "eu-north-1" on AWS
  *   S3_ACCESS_KEY_ID     keys; fall back to the AWS_* variables and the usual AWS
  *   S3_SECRET_ACCESS_KEY  credential chain (roles, profiles)
  *   S3_FORCE_PATH_STYLE  "bucket in the path" URLs; on by default with an endpoint
