@@ -2,8 +2,8 @@ import { randomBytes } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { DocCache } from './cache.js'
 import { Documents } from './documents.js'
-import { zstdCompressSync } from 'node:zlib'
-import { CannotDecode, deriveKey, encodedStore, storeAgain, type Encoding } from './encoded.js'
+import { constants, zstdCompressSync } from 'node:zlib'
+import { CannotDecode, deriveKey, encodedStore, storeAgain, zstdFrameEnd, type Encoding } from './encoded.js'
 import { MemoryStore } from './store.js'
 import { failingStore, StoreFailure, storeConformance } from './testing/index.js'
 
@@ -132,6 +132,20 @@ describe('the layout of an encoded object', () => {
         await expect(encodedStore(memory, {}).get('a.json')).rejects.toBeInstanceOf(CannotDecode)
       }
     }
+  })
+
+  it('finds where a zstd frame ends, and that a frame cut short is not whole', async () => {
+    const samples = [Buffer.from('x'), Buffer.alloc(300_000, 7), randomBytes(200_000), Buffer.from(big)]
+    for (const sample of samples)
+      for (const checksum of [0, 1]) {
+        const frame = zstdCompressSync(sample, { params: { [constants.ZSTD_c_checksumFlag]: checksum } })
+        expect(zstdFrameEnd(frame)).toBe(frame.length)
+        for (let length = 0; length < frame.length; length += Math.max(1, Math.floor(frame.length / 300)))
+          expect(zstdFrameEnd(frame.subarray(0, length))).toBeNull()
+        expect(zstdFrameEnd(frame.subarray(0, frame.length - 1))).toBeNull()
+        expect(zstdFrameEnd(Buffer.concat([frame, Buffer.from([0])]))).toBe(frame.length)
+      }
+    expect(zstdFrameEnd(Buffer.from('not zstd at all'))).toBeNull()
   })
 
   it('refuses to unpack an object into more than the limit', async () => {
